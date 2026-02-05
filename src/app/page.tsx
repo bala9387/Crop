@@ -9,6 +9,7 @@ import { useTranslation, useLanguage } from '@/hooks/use-translation';
 
 const originalText = {
   headline: 'AI Crop Recommendation for Farmers',
+  subtitle: "Empowering Tamil Nadu's farmers with AI-driven insights for smarter crops and better yields.",
   button: 'Get Started',
 };
 
@@ -36,7 +37,7 @@ export default function GetStartedPage() {
             <T textKey="headline" />
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed">
-            Empowering Tamil Nadu's farmers with AI-driven insights for smarter crops and better yields.
+            <T textKey="subtitle" />
           </p>
           <div className="flex gap-4 mt-2">
             <Button asChild size="lg" className="h-12 px-8 text-lg shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 bg-primary hover:bg-primary/90 rounded-full">

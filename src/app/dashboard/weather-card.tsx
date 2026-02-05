@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getWeatherData } from '@/ai/tools/get-weather-data';
 import { Loader2, CloudSun, MapPin, Wind, Droplets, CloudRain, CalendarDays, TrendingUp } from 'lucide-react';
@@ -75,28 +75,56 @@ export function WeatherCard() {
     const { toast } = useToast();
     const { T, translatedText } = useTranslation(originalText);
 
+    // Function to detect location
+    const detectLocation = useCallback(() => {
+        if (!('geolocation' in navigator)) {
+            setIsAutoDetected(false);
+            return;
+        }
+
+        // Check if we're on a secure context (localhost or HTTPS)
+        const isSecureContext = window.isSecureContext || window.location.hostname === 'localhost';
+
+        if (!isSecureContext) {
+            // Silently use default location when not on secure context
+            console.log('Not on secure context (use localhost or HTTPS for location detection). Using Coimbatore.');
+            setIsAutoDetected(false);
+            return;
+        }
+
+        setIsLoading(true);
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setCoordinates({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                });
+                setIsAutoDetected(true);
+                setIsLoading(false);
+                toast({
+                    title: "📍 Location Detected",
+                    description: "Using your current location for weather",
+                });
+            },
+            (error) => {
+                // Silently fall back to default location
+                console.log('Geolocation failed, using default location:', error.message);
+                setIsAutoDetected(false);
+                setIsLoading(false);
+            },
+            {
+                enableHighAccuracy: false, // Changed to false for faster response
+                timeout: 5000, // Reduced timeout
+                maximumAge: 300000 // Allow 5-minute cache
+            }
+        );
+    }, [toast]);
+
     // Initial Geolocation Fetch
     useEffect(() => {
-        if ('geolocation' in navigator) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setCoordinates({
-                        latitude: position.coords.latitude,
-                        longitude: position.coords.longitude
-                    });
-                    setIsAutoDetected(true);
-                    toast({
-                        title: "Location Updated",
-                        description: "Showing weather for your current location.",
-                    });
-                },
-                (error) => {
-                    console.warn("Geolocation access denied or failed:", error);
-                    // Automatically falls back to DEFAULT_COORDS (Coimbatore)
-                }
-            );
-        }
-    }, [toast]);
+        detectLocation();
+    }, [detectLocation]);
 
     // Fetch initial forecast data
     useEffect(() => {
@@ -234,16 +262,26 @@ export function WeatherCard() {
                         <CardDescription className='flex items-center gap-2 mt-2 font-medium uppercase tracking-wider text-muted-foreground'>
                             <MapPin className={cn('size-4', isAutoDetected ? 'text-blue-500' : 'text-emerald-500')} />
                             {isAutoDetected ? translatedText.yourLocation : <T textKey="description" />}
+                            {!isAutoDetected && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={detectLocation}
+                                    className="ml-2 h-6 px-2 text-xs"
+                                >
+                                    Detect Location
+                                </Button>
+                            )}
                         </CardDescription>
                     </div>
-                    <div className="flex bg-muted/50 p-1.5 rounded-xl border">
+                    <div className="flex bg-muted/50 p-1.5 rounded-xl border flex-wrap gap-1">
                         {(['7D', '1M', '6M', '1Y'] as Period[]).map(p => (
                             <Button
                                 key={p}
                                 variant={'ghost'}
                                 size="sm"
                                 className={cn(
-                                    "h-8 px-4 rounded-lg text-xs font-semibold transition-all duration-300",
+                                    "h-8 px-3 rounded-lg text-xs font-semibold transition-all duration-300 flex-1 min-w-[3rem]",
                                     period === p
                                         ? "bg-background text-foreground shadow-sm"
                                         : "text-muted-foreground hover:text-foreground hover:bg-muted"

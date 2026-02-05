@@ -24,44 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Search, Eye, Calendar, Download, TrendingUp, ShoppingCart, DollarSign, Package } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 
-interface SaleItem {
-  id: number;
-  product_id: number;
-  quantity: number;
-  unit_price: number;
-  total_price: number;
-  product: {
-    name: string;
-    // Handle cases where product join might rely on separate fetch or if API provides it
-    // The current API might not provide product name in sale_items unless joined.
-    // Let's assume the API needs to be checked or we robustly handle missing names.
-  };
-}
-// Note: API /api/sales?id=X returns items. Does it join products?
-// Looking at api/sales/route.ts, it queries `sale_items` table.
-// It DOES NOT join products table. So `item.product.name` will be undefined!
-// We need to fix the API or fetch product names.
-// For now, let's just display Product ID if Name is missing, or fix the API later.
-// Actually, `item.product` property might not exist.
-// Let's check `sale_items` table structure in db.ts. 
-// columns: id, sale_id, product_id, quantity, unit_price, total_price.
-// No product name. 
-// I will patch the frontend to just show Product ID for now, or fetch products to map names.
-// Or better: The PREVIOUS code accessed `item.product.name`. Was that working?
-// If previous code worked, then `query` in db.ts does joins? No, it's just `db.prepare`.
-// So previous code was likely broken or I missed a Join.
-// I'll stick to robust code.
 
-interface Sale {
-  id: number;
-  customer_id: number | null;
-  total_amount: number;
-  sale_date: string;
-  created_at: string; // The API returns created_at usually? db.ts says sale_date DEFAULT CURRENT_TIMESTAMP
-  // db.ts: sale_date DATETIME.
-  items?: SaleItem[]; // Updated to optional
-  notes?: string;
-}
 
 const originalText = {
   'Sales History': 'Sales History',
@@ -81,7 +44,18 @@ const originalText = {
   'Total': 'Total',
   'Actions': 'Actions',
   'View Details': 'View Details',
+  'Total Sales': 'Total Sales',
+  'Average Sale': 'Average Sale',
+  'Total Transactions': 'Total Transactions',
+  'Items Sold': 'Items Sold',
+  'transactions': 'transactions',
+  'per transaction': 'per transaction',
+  'completed sales': 'completed sales',
+  'total products': 'total products',
+  'Export CSV': 'Export CSV',
 };
+
+import { MOCK_SALES, MOCK_PRODUCTS, Sale, SaleItem } from '@/data/mock-inventory';
 
 export default function SalesPage() {
   const [sales, setSales] = useState<Sale[]>([]);
@@ -96,8 +70,23 @@ export default function SalesPage() {
   const { translatedText, T } = useTranslation(originalText);
 
   useEffect(() => {
-    fetchSales();
-    fetchProductNames(); // Pre-fetch product names to map IDs
+    // Mock Load
+    setTimeout(() => {
+      // Enriched Sales if needed, but mock data matches interface mostly
+      // Need to handle created_at vs sale_date
+      const enrichedSales = MOCK_SALES.map(s => ({
+        ...s,
+        created_at: s.sale_date
+      }));
+      setSales(enrichedSales);
+
+      // Product Map
+      const map: Record<number, string> = {};
+      MOCK_PRODUCTS.forEach(p => map[p.id] = p.name);
+      setProductsMap(map);
+
+      setIsLoading(false);
+    }, 500);
   }, []);
 
   // Calculate analytics
@@ -110,7 +99,7 @@ export default function SalesPage() {
     const headers = ['Sale ID', 'Date', 'Total Amount', 'Notes'];
     const rows = filteredSales.map(sale => [
       sale.id,
-      formatDate(sale.sale_date || sale.created_at),
+      formatDate(sale.sale_date || sale.created_at || ''),
       (sale.total_amount || 0).toFixed(2),
       sale.notes || 'None'
     ]);
@@ -135,44 +124,18 @@ export default function SalesPage() {
   };
 
   const fetchSales = async () => {
-    try {
-      const res = await fetch('/api/sales');
-      const { data } = await res.json();
-      setSales(data);
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: translatedText['Failed to fetch sales'],
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    // No-op
   };
 
   const fetchProductNames = async () => {
-    try {
-      const res = await fetch('/api/products');
-      const { data } = await res.json();
-      const map: Record<number, string> = {};
-      data.forEach((p: any) => map[p.id] = p.name);
-      setProductsMap(map);
-    } catch (e) {
-      // quiet fail
-    }
+    // No-op
   };
 
   const fetchSaleDetails = async (id: number) => {
-    try {
-      const res = await fetch(`/api/sales?id=${id}`);
-      const { data } = await res.json();
-      setSelectedSale(data);
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to fetch sale details",
-      });
+    // Mock details fetch (we already have items in mock data usually)
+    const sale = sales.find(s => s.id === id);
+    if (sale) {
+      setSelectedSale(sale);
     }
   };
 
@@ -180,7 +143,7 @@ export default function SalesPage() {
     const matchesSearch = s.id.toString().includes(search) ||
       (s.notes && s.notes.toLowerCase().includes(search.toLowerCase()));
 
-    const saleDate = new Date(s.sale_date || s.created_at);
+    const saleDate = new Date(s.sale_date || s.created_at || '');
     const matchesDateFrom = !dateFrom || saleDate >= new Date(dateFrom);
     const matchesDateTo = !dateTo || saleDate <= new Date(dateTo);
 
@@ -203,45 +166,45 @@ export default function SalesPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Total Sales" /></CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">Rs. {(totalSales || 0).toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">{sales.length} transactions</p>
+            <p className="text-xs text-muted-foreground">{sales.length} <T textKey="transactions" /></p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Sale</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Average Sale" /></CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">Rs. {(averageSale || 0).toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">per transaction</p>
+            <p className="text-xs text-muted-foreground"><T textKey="per transaction" /></p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Transactions</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Total Transactions" /></CardTitle>
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{sales.length}</div>
-            <p className="text-xs text-muted-foreground">completed sales</p>
+            <p className="text-xs text-muted-foreground"><T textKey="completed sales" /></p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Items Sold</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Items Sold" /></CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalItems}</div>
-            <p className="text-xs text-muted-foreground">total products</p>
+            <p className="text-xs text-muted-foreground"><T textKey="total products" /></p>
           </CardContent>
         </Card>
       </div>
@@ -253,7 +216,7 @@ export default function SalesPage() {
               <CardTitle><T textKey="Sales" /></CardTitle>
               <Button onClick={exportToCSV} variant="outline" size="sm">
                 <Download className="h-4 w-4 mr-2" />
-                Export CSV
+                <T textKey="Export CSV" />
               </Button>
             </div>
 
@@ -317,7 +280,7 @@ export default function SalesPage() {
                       <TableCell className="font-medium">#{sale.id}</TableCell>
                       <TableCell className="text-muted-foreground">
                         <div className="flex items-center gap-2">
-                          <Calendar className="h-3 w-3" /> {formatDate(sale.sale_date || sale.created_at)}
+                          <Calendar className="h-3 w-3" /> {formatDate(sale.sale_date || sale.created_at || '')}
                         </div>
                       </TableCell>
                       <TableCell className="max-w-[200px] truncate" title={sale.notes || ''}>
@@ -337,7 +300,7 @@ export default function SalesPage() {
                             <SheetHeader>
                               <SheetTitle><T textKey="Sale Details" /> #{sale.id}</SheetTitle>
                               <SheetDescription>
-                                {formatDate(sale.sale_date || sale.created_at)}
+                                {formatDate(sale.sale_date || sale.created_at || '')}
                               </SheetDescription>
                             </SheetHeader>
 

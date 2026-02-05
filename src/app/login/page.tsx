@@ -68,57 +68,55 @@ function AuthenticationPage() {
     return () => clearTimeout(timer);
   }, []);
 
+
   const handleAuthentication = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup';
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 600));
 
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          // Backend expects 'username', but UI collects 'email'. 
-          // We pass email value as username.
-          username: email,
-          password
-        }),
-      });
+      if (isLogin) {
+        // LOGIN
+        const users = JSON.parse(localStorage.getItem('cropnavi_users') || '[]');
+        const user = users.find((u: any) => u.email === email && u.password === password);
 
-      const data = await res.json();
-
-      if (res.ok) {
-        // Save user to LocalStorage for persistence across session
-        if (data.user) {
-          localStorage.setItem('cropnavi_user', JSON.stringify(data.user));
+        if (user) {
+          localStorage.setItem('cropnavi_user', JSON.stringify({ email: user.email, name: user.name }));
+          toast({ title: "Login Successful ✓", description: "Welcome back to CropNavi!" });
+          setTimeout(() => router.push('/dashboard'), 400);
+        } else {
+          toast({
+            title: "Login Failed",
+            description: "Invalid credentials. Demo: demo@gmail.com / password",
+            variant: "destructive"
+          });
+          setIsLoading(false);
+        }
+      } else {
+        // SIGNUP
+        const users = JSON.parse(localStorage.getItem('cropnavi_users') || '[]');
+        if (users.find((u: any) => u.email === email)) {
+          toast({ title: "Email Exists", description: "Please log in instead.", variant: "destructive" });
+          setIsLoading(false);
+          return;
         }
 
-        toast({
-          title: isLogin ? "Login Successful" : "Account Created",
-          description: isLogin ? "Welcome back to CropNavi!" : "Your account has been set up.",
-        });
+        const newUser = { email, password, name: email.split('@')[0], createdAt: new Date().toISOString() };
+        users.push(newUser);
+        localStorage.setItem('cropnavi_users', JSON.stringify(users));
+        localStorage.setItem('cropnavi_user', JSON.stringify({ email: newUser.email, name: newUser.name }));
 
-        // Redirect to dashboard on success
-        router.push('/dashboard');
-      } else {
-        toast({
-          variant: "destructive",
-          title: isLogin ? "Login Failed" : "Signup Failed",
-          description: data.error || "Please check your credentials and try again.",
-        });
+        toast({ title: "Account Created ✓", description: "Welcome to CropNavi!" });
+        setTimeout(() => router.push('/dashboard'), 400);
       }
-    } catch (err) {
-      console.error("Auth Error:", err);
-      toast({
-        variant: "destructive",
-        title: "Connection Error",
-        description: "Could not connect to the authentication server.",
-      });
-    } finally {
+    } catch (error) {
+      toast({ title: "Error", description: "Something went wrong.", variant: "destructive" });
       setIsLoading(false);
     }
   };
+
 
   const handleGoogleLogin = async () => {
     setIsLoading(true);

@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  aiCropRecommendationFromPrompt,
+  getCropRecommendationFromPrompt,
 } from '@/ai/flows/ai-crop-recommendation-from-prompt';
 import {
   AICropRecommendationFromPromptOutput,
@@ -150,6 +150,29 @@ const originalText = {
   overlaySoc: 'Soil Organic Carbon',
   overlaySand: 'Sand Content',
   overlaySilt: 'Silt Content',
+  "Low (<500mm)": "Low (<500mm)",
+  "Medium (500-1000mm)": "Medium (500-1000mm)",
+  "High (>1000mm)": "High (>1000mm)",
+  "Loam": "Loam",
+  "Clay": "Clay",
+  "Sandy": "Sandy",
+  "Silt": "Silt",
+  "Peaty": "Peaty",
+  "Cash Crop / Profit": "Cash Crop / Profit",
+  "Personal Consumption": "Personal Consumption",
+  "Mixed Use": "Mixed Use",
+  "Soil Improvement": "Soil Improvement",
+  "Low (Safe & Steady)": "Low (Safe & Steady)",
+  "Medium (Balanced)": "Medium (Balanced)",
+  "High (High Risk/High Reward)": "High (High Risk/High Reward)",
+  "Organic": "Organic",
+  "Synthetic": "Synthetic",
+  "Mixed": "Mixed",
+  "Drip": "Drip",
+  "Sprinkler": "Sprinkler",
+  "Flood": "Flood",
+  "Rain-fed": "Rain-fed",
+  "First Time Farming?": "First Time Farming?",
 };
 
 // Generate location-specific fallback soil data based on coordinates
@@ -795,9 +818,9 @@ export default function CropRecommendationPage() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="<500mm">Low (&lt;500mm)</SelectItem>
-                              <SelectItem value="500-1000mm">Medium (500-1000mm)</SelectItem>
-                              <SelectItem value=">1000mm">High (&gt;1000mm)</SelectItem>
+                              <SelectItem value="<500mm"><T textKey="Low (<500mm)" /></SelectItem>
+                              <SelectItem value="500-1000mm"><T textKey="Medium (500-1000mm)" /></SelectItem>
+                              <SelectItem value=">1000mm"><T textKey="High (>1000mm)" /></SelectItem>
                             </SelectContent>
                           </Select>
                         )}
@@ -815,11 +838,11 @@ export default function CropRecommendationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="loam">Loam</SelectItem>
-                            <SelectItem value="clay">Clay</SelectItem>
-                            <SelectItem value="sandy">Sandy</SelectItem>
-                            <SelectItem value="silt">Silt</SelectItem>
-                            <SelectItem value="peaty">Peaty</SelectItem>
+                            <SelectItem value="loam"><T textKey="Loam" /></SelectItem>
+                            <SelectItem value="clay"><T textKey="Clay" /></SelectItem>
+                            <SelectItem value="sandy"><T textKey="Sandy" /></SelectItem>
+                            <SelectItem value="silt"><T textKey="Silt" /></SelectItem>
+                            <SelectItem value="peaty"><T textKey="Peaty" /></SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -836,10 +859,10 @@ export default function CropRecommendationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="cash-crop">Cash Crop / Profit</SelectItem>
-                            <SelectItem value="personal-consumption">Personal Consumption</SelectItem>
-                            <SelectItem value="mixed">Mixed Use</SelectItem>
-                            <SelectItem value="soil-improvement">Soil Improvement</SelectItem>
+                            <SelectItem value="cash-crop"><T textKey="Cash Crop / Profit" /></SelectItem>
+                            <SelectItem value="personal-consumption"><T textKey="Personal Consumption" /></SelectItem>
+                            <SelectItem value="mixed"><T textKey="Mixed Use" /></SelectItem>
+                            <SelectItem value="soil-improvement"><T textKey="Soil Improvement" /></SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -856,9 +879,9 @@ export default function CropRecommendationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="low">Low (Safe & Steady)</SelectItem>
-                            <SelectItem value="medium">Medium (Balanced)</SelectItem>
-                            <SelectItem value="high">High (High Risk/High Reward)</SelectItem>
+                            <SelectItem value="low"><T textKey="Low (Safe & Steady)" /></SelectItem>
+                            <SelectItem value="medium"><T textKey="Medium (Balanced)" /></SelectItem>
+                            <SelectItem value="high"><T textKey="High (High Risk/High Reward)" /></SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -901,9 +924,9 @@ export default function CropRecommendationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="organic">Organic</SelectItem>
-                            <SelectItem value="synthetic">Synthetic</SelectItem>
-                            <SelectItem value="mixed">Mixed</SelectItem>
+                            <SelectItem value="organic"><T textKey="Organic" /></SelectItem>
+                            <SelectItem value="synthetic"><T textKey="Synthetic" /></SelectItem>
+                            <SelectItem value="mixed"><T textKey="Mixed" /></SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -920,10 +943,10 @@ export default function CropRecommendationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="drip">Drip</SelectItem>
-                            <SelectItem value="sprinkler">Sprinkler</SelectItem>
-                            <SelectItem value="flood">Flood</SelectItem>
-                            <SelectItem value="rainfed">Rain-fed</SelectItem>
+                            <SelectItem value="drip"><T textKey="Drip" /></SelectItem>
+                            <SelectItem value="sprinkler"><T textKey="Sprinkler" /></SelectItem>
+                            <SelectItem value="flood"><T textKey="Flood" /></SelectItem>
+                            <SelectItem value="rainfed"><T textKey="Rain-fed" /></SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -944,7 +967,7 @@ export default function CropRecommendationPage() {
                       render={({ field }) => (
                         <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm bg-background/60 gap-4">
                           <div className="space-y-0.5">
-                            <FormLabel className="text-base">First Time Farming?</FormLabel>
+                            <FormLabel className="text-base"><T textKey="First Time Farming?" /></FormLabel>
                           </div>
                           <FormControl>
                             <Switch

@@ -229,6 +229,9 @@ const originalText = {
   marketSummary: "Market Summary",
   profitLoss: "Profit & Loss Analysis",
   analysisPlaceholder: "Your market analysis and profit/loss summary will appear here.",
+  ...Object.fromEntries(commodities.map(c => [c, c])),
+  ...Object.fromEntries(states.map(s => [s, s])),
+  ...Object.fromEntries(Object.values(districts).flat().map(d => [d, d])),
 };
 
 const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
@@ -541,7 +544,7 @@ Data Source: ${result.source === 'cache' ? 'Cached' : 'Live'} AgMarkNet prices.`
                 <SelectValue placeholder={<T textKey="selectCommodity" />} />
               </SelectTrigger>
               <SelectContent>
-                {commodities.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                {commodities.map(c => <SelectItem key={c} value={c}><T textKey={c as any} /></SelectItem>)}
               </SelectContent>
             </Select>
 
@@ -550,7 +553,7 @@ Data Source: ${result.source === 'cache' ? 'Cached' : 'Live'} AgMarkNet prices.`
                 <SelectValue placeholder={<T textKey="selectState" />} />
               </SelectTrigger>
               <SelectContent>
-                {states.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                {states.map(s => <SelectItem key={s} value={s}><T textKey={s as any} /></SelectItem>)}
               </SelectContent>
             </Select>
 
@@ -559,7 +562,7 @@ Data Source: ${result.source === 'cache' ? 'Cached' : 'Live'} AgMarkNet prices.`
                 <SelectValue placeholder={<T textKey="selectDistrict" />} />
               </SelectTrigger>
               <SelectContent>
-                {selectedState && districts[selectedState] && districts[selectedState].map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                {selectedState && districts[selectedState] && districts[selectedState].map(d => <SelectItem key={d} value={d}><T textKey={d as any} /></SelectItem>)}
               </SelectContent>
             </Select>
 

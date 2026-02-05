@@ -18,19 +18,6 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  stock_quantity: number;
-  category_id: number;
-  description?: string;
-}
-
-interface Category {
-  id: number;
-  name: string;
-}
 
 interface CartItem {
   product: Product;
@@ -67,7 +54,12 @@ const originalText = {
   'Manage sales and inventory efficiently': 'Manage sales and inventory efficiently',
   'Checkout': 'Checkout',
   'View Cart': 'View Cart',
+  'Start adding products to create a sale.': 'Start adding products to create a sale.',
+  'Thank you for shopping': 'Thank you for shopping',
+  'Item': 'Item',
 };
+
+import { MOCK_PRODUCTS, MOCK_CATEGORIES, Product, Category } from '@/data/mock-inventory';
 
 export default function POSPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -85,33 +77,22 @@ export default function POSPage() {
   const { translatedText, T } = useTranslation(originalText);
 
   useEffect(() => {
-    fetchProducts();
-    fetchCategories();
+    // Simulate API fetch delay
+    setTimeout(() => {
+      setProducts(MOCK_PRODUCTS);
+      setCategories(MOCK_CATEGORIES);
+    }, 500);
   }, []);
 
   const fetchProducts = async () => {
-    try {
-      const res = await fetch('/api/products');
-      const { data } = await res.json();
-      setProducts(data.filter((p: Product) => p.stock_quantity > 0));
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: translatedText['Failed to fetch products'],
-      });
-    }
+    // Mock refresh
+    setProducts(MOCK_PRODUCTS);
   };
 
   const fetchCategories = async () => {
-    try {
-      const res = await fetch('/api/categories');
-      const { data } = await res.json();
-      setCategories(data);
-    } catch (error) {
-      console.error(error);
-    }
+    setCategories(MOCK_CATEGORIES);
   };
+
 
   const addToCart = (product: Product) => {
     setIsAnimating(true);
@@ -174,45 +155,27 @@ export default function POSPage() {
 
     const totalAmount = cart.reduce((sum, item) => sum + (item.quantity * item.product.price), 0);
 
-    try {
-      const res = await fetch('/api/sales', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer_id: null,
-          items,
-          total_amount: totalAmount,
-          notes: customerName ? `Customer: ${customerName}` : ''
-        })
-      });
+    // Simulate API call
+    setTimeout(() => {
+      const mockSale = {
+        id: Math.floor(Math.random() * 1000) + 1000,
+        customer_id: null,
+        items,
+        total_amount: totalAmount,
+        notes: customerName ? `Customer: ${customerName}` : ''
+      };
 
-      if (res.ok) {
-        const { data } = await res.json();
-        setLastSale(data);
-        setShowReceipt(true);
-        setIsMobileCartOpen(false); // Close mobile sheet if open
-        setCart([]);
-        setCustomerName('');
-        fetchProducts();
-        toast({
-          title: "Success",
-          description: translatedText['Sale processed successfully'],
-        });
-      } else {
-        const { error } = await res.json();
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: error,
-        });
-      }
-    } catch (error) {
+      setLastSale(mockSale);
+      setShowReceipt(true);
+      setIsMobileCartOpen(false); // Close mobile sheet if open
+      setCart([]);
+      setCustomerName('');
+      // fetchProducts(); // No need to fetch as we are mocking
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: translatedText['Failed to process sale'],
+        title: "Success",
+        description: translatedText['Sale processed successfully'],
       });
-    }
+    }, 1000);
   };
 
   const filteredProducts = products.filter(p => {
@@ -276,7 +239,7 @@ export default function POSPage() {
               </div>
               <div>
                 <h3 className="text-lg font-medium text-gray-900"><T textKey="Cart is empty" /></h3>
-                <p className="text-sm text-gray-500 mt-1">Start adding products to create a sale.</p>
+                <p className="text-sm text-gray-500 mt-1"><T textKey="Start adding products to create a sale." /></p>
               </div>
             </div>
           ) : (
@@ -544,7 +507,7 @@ export default function POSPage() {
                   <span className="font-bold text-gray-500"><T textKey="Total" /></span>
                   <span className="font-black text-3xl text-primary">Rs. {lastSale?.total_amount?.toFixed(0)}</span>
                 </div>
-                <p className="text-center text-xs text-gray-300 mt-4 uppercase tracking-widest">Thank you for shopping</p>
+                <p className="text-center text-xs text-gray-300 mt-4 uppercase tracking-widest"><T textKey="Thank you for shopping" /></p>
               </div>
             </div>
 

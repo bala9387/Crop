@@ -15,24 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Pencil, Trash2, Search, Package, DollarSign, AlertTriangle, TrendingUp, Download, ArrowUpDown, Filter, X } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  cost_price?: number;
-  stock_quantity: number;
-  category_id: number;
-  sku?: string;
-  low_stock_threshold?: number;
-  is_active?: boolean;
-  created_at: string;
-}
 
-interface Category {
-  id: number;
-  name: string;
-}
 
 const originalText = {
   'Product Management': 'Product Management',
@@ -61,7 +44,34 @@ const originalText = {
   'Status': 'Status',
   'Active': 'Active',
   'Inactive': 'Inactive',
+  'Total Products': 'Total Products',
+  'Total Value': 'Total Value',
+  'Low Stock': 'Low Stock',
+  'Out of Stock': 'Out of Stock',
+  'Active inventory items': 'Active inventory items',
+  'Inventory worth': 'Inventory worth',
+  'Items need restock': 'Items need restock',
+  'Items unavailable': 'Items unavailable',
+  'Export CSV': 'Export CSV',
+  'In Stock': 'In Stock',
+  'All Stock': 'All Stock',
+  'Start adding products to create a sale.': 'Start adding products to create a sale.',
+  'Product Management': 'Product Management',
+  'Manage your inventory, pricing, and stock levels.': 'Manage your inventory, pricing, and stock levels.',
+  'Add New Product': 'Add New Product',
+  'No products found': 'No products found',
+  'Search by name, SKU, or description...': 'Search by name, SKU, or description...',
+  'All Categories': 'All Categories',
+  'Name': 'Name',
+  'Price': 'Price',
+
+  'Tools': 'Tools',
+  'Seeds': 'Seeds',
+  'Fertilizers': 'Fertilizers',
+  'Pesticides': 'Pesticides',
 };
+
+import { MOCK_PRODUCTS, MOCK_CATEGORIES, Product, Category } from '@/data/mock-inventory';
 
 type SortField = 'name' | 'price' | 'stock_quantity' | 'created_at';
 type SortOrder = 'asc' | 'desc';
@@ -95,36 +105,31 @@ export default function ProductsPage() {
   const { translatedText, T } = useTranslation(originalText);
 
   useEffect(() => {
-    Promise.all([fetchProducts(), fetchCategories()])
-      .finally(() => setIsLoading(false));
+    // Mock Data Init
+    setTimeout(() => {
+      // Map mock products to match component's Product interface if needed (but imported structure matches mostly)
+      // MOCK_PRODUCTS is missing some fields like cost_price, sku, low_stock, is_active, created_at
+      // We will enrich them here
+      const enrichedProducts: Product[] = MOCK_PRODUCTS.map(p => ({
+        ...p,
+        cost_price: 0,
+        sku: `SKU-${p.id}`,
+        low_stock_threshold: 10,
+        is_active: true,
+        created_at: new Date().toISOString()
+      }));
+      setProducts(enrichedProducts);
+      setCategories(MOCK_CATEGORIES);
+      setIsLoading(false);
+    }, 500);
   }, []);
 
   const fetchProducts = async () => {
-    try {
-      const res = await fetch('/api/products');
-      const { data } = await res.json();
-      setProducts(data);
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to fetch products",
-      });
-    }
+    // No-op for mock, or we could reset
   };
 
   const fetchCategories = async () => {
-    try {
-      const res = await fetch('/api/categories');
-      const { data } = await res.json();
-      setCategories(data);
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to fetch categories",
-      });
-    }
+    // No-op
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -133,86 +138,47 @@ export default function ProductsPage() {
       name: formData.name,
       description: formData.description,
       price: parseFloat(formData.price),
-      cost_price: formData.cost_price ? parseFloat(formData.cost_price) : null,
+      cost_price: formData.cost_price ? parseFloat(formData.cost_price) : 0,
       stock_quantity: parseInt(formData.stock_quantity),
       low_stock_threshold: parseInt(formData.low_stock_threshold),
       category_id: parseInt(formData.category_id),
-      sku: formData.sku || null,
-      is_active: formData.is_active
+      sku: formData.sku || `SKU-${Date.now()}`,
+      is_active: formData.is_active,
+      created_at: new Date().toISOString()
     };
 
-    try {
-      const method = editingProduct ? 'PUT' : 'POST';
-      const url = editingProduct ? `/api/products/${editingProduct.id}` : '/api/products';
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-
-      if (res.ok) {
-        toast({
-          title: "Success",
-          description: editingProduct ? "Product updated successfully" : "Product created successfully",
-        });
-        fetchProducts();
-        handleCloseDialog();
+    // Mock Update/Create
+    setTimeout(() => {
+      if (editingProduct) {
+        setProducts(products.map(p => p.id === editingProduct.id ? { ...p, ...data, id: p.id } : p));
       } else {
-        const { error } = await res.json();
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: error,
-        });
+        const newProduct = { ...data, id: Math.floor(Math.random() * 10000) };
+        setProducts([...products, newProduct]);
       }
-    } catch (error) {
+
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to save product",
+        title: "Success",
+        description: editingProduct ? "Product updated successfully" : "Product created successfully",
       });
-    }
+      handleCloseDialog();
+    }, 500);
   };
 
   const handleDelete = async (id: number) => {
-    try {
-      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        toast({
-          title: "Deleted",
-          description: "Product deleted successfully",
-        });
-        fetchProducts();
-      }
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to delete product",
-      });
-    }
+    setProducts(products.filter(p => p.id !== id));
+    toast({
+      title: "Deleted",
+      description: "Product deleted successfully",
+    });
   };
 
   const handleBulkDelete = async () => {
-    try {
-      await Promise.all(
-        Array.from(selectedProducts).map(id =>
-          fetch(`/api/products/${id}`, { method: 'DELETE' })
-        )
-      );
-      toast({
-        title: "Success",
-        description: `${selectedProducts.size} products deleted`,
-      });
-      setSelectedProducts(new Set());
-      fetchProducts();
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to delete products",
-      });
-    }
+    setProducts(products.filter(p => !selectedProducts.has(p.id)));
+    toast({
+      title: "Success",
+      description: `${selectedProducts.size} products deleted`,
+    });
+    setSelectedProducts(new Set());
   };
 
   const exportToCSV = () => {
@@ -311,14 +277,21 @@ export default function ProductsPage() {
   });
 
   const filteredAndSortedProducts = [...filteredProducts].sort((a, b) => {
-    const aVal = a[sortField];
-    const bVal = b[sortField];
+    // Handle specific fields safely
+    // Typescript knows sortField values, but explicit cast helps
+    let aVal = a[sortField];
+    let bVal = b[sortField];
+
+    if (aVal === undefined) aVal = '';
+    if (bVal === undefined) bVal = '';
+
     const multiplier = sortOrder === 'asc' ? 1 : -1;
 
     if (typeof aVal === 'string' && typeof bVal === 'string') {
       return aVal.localeCompare(bVal) * multiplier;
     }
-    return (aVal > bVal ? 1 : -1) * multiplier;
+    // Force number comparison
+    return ((Number(aVal) || 0) > (Number(bVal) || 0) ? 1 : -1) * multiplier;
   });
 
   // Analytics
@@ -342,7 +315,7 @@ export default function ProductsPage() {
         <div className="flex gap-2">
           <Button onClick={exportToCSV} variant="outline" size="sm">
             <Download className="h-4 w-4 mr-2" />
-            Export CSV
+            <T textKey="Export CSV" />
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
@@ -479,45 +452,45 @@ export default function ProductsPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Products</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Total Products" /></CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalProducts}</div>
-            <p className="text-xs text-muted-foreground">Active inventory items</p>
+            <p className="text-xs text-muted-foreground"><T textKey="Active inventory items" /></p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Value</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Total Value" /></CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">Rs. {(totalValue || 0).toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">Inventory worth</p>
+            <p className="text-xs text-muted-foreground"><T textKey="Inventory worth" /></p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Low Stock</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Low Stock" /></CardTitle>
             <AlertTriangle className="h-4 w-4 text-orange-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-orange-600">{lowStockCount}</div>
-            <p className="text-xs text-muted-foreground">Items need restock</p>
+            <p className="text-xs text-muted-foreground"><T textKey="Items need restock" /></p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Out of Stock</CardTitle>
+            <CardTitle className="text-sm font-medium"><T textKey="Out of Stock" /></CardTitle>
             <TrendingUp className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-600">{outOfStockCount}</div>
-            <p className="text-xs text-muted-foreground">Items unavailable</p>
+            <p className="text-xs text-muted-foreground"><T textKey="Items unavailable" /></p>
           </CardContent>
         </Card>
       </div>
@@ -561,7 +534,7 @@ export default function ProductsPage() {
               <div className="relative flex-1">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name, SKU, or description..."
+                  placeholder={translatedText['Search by name, SKU, or description...']}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-8"
@@ -571,10 +544,10 @@ export default function ProductsPage() {
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="w-full md:w-[180px]">
                   <Filter className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Category" />
+                  <SelectValue placeholder={translatedText['All Categories']} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="all"><T textKey="All Categories" /></SelectItem>
                   {categories.map((cat) => (
                     <SelectItem key={cat.id} value={cat.id.toString()}>
                       {cat.name}
@@ -586,13 +559,13 @@ export default function ProductsPage() {
               <Select value={stockFilter} onValueChange={setStockFilter}>
                 <SelectTrigger className="w-full md:w-[180px]">
                   <Package className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Stock Status" />
+                  <SelectValue placeholder={translatedText['All Stock']} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Stock</SelectItem>
-                  <SelectItem value="in">In Stock</SelectItem>
-                  <SelectItem value="low">Low Stock</SelectItem>
-                  <SelectItem value="out">Out of Stock</SelectItem>
+                  <SelectItem value="all"><T textKey="All Stock" /></SelectItem>
+                  <SelectItem value="in"><T textKey="In Stock" /></SelectItem>
+                  <SelectItem value="low"><T textKey="Low Stock" /></SelectItem>
+                  <SelectItem value="out"><T textKey="Out of Stock" /></SelectItem>
                 </SelectContent>
               </Select>
 
@@ -631,21 +604,21 @@ export default function ProductsPage() {
                     </TableHead>
                     <TableHead className="cursor-pointer" onClick={() => handleSort('name')}>
                       <div className="flex items-center gap-2">
-                        Name
+                        <T textKey="Name" />
                         <ArrowUpDown className="h-4 w-4" />
                       </div>
                     </TableHead>
-                    <TableHead>SKU</TableHead>
+                    <TableHead><T textKey="SKU" /></TableHead>
                     <TableHead><T textKey="Category" /></TableHead>
                     <TableHead className="cursor-pointer text-right" onClick={() => handleSort('price')}>
                       <div className="flex items-center justify-end gap-2">
-                        Price
+                        <T textKey="Price" />
                         <ArrowUpDown className="h-4 w-4" />
                       </div>
                     </TableHead>
                     <TableHead className="cursor-pointer text-center" onClick={() => handleSort('stock_quantity')}>
                       <div className="flex items-center justify-center gap-2">
-                        Stock
+                        <T textKey="Stock" />
                         <ArrowUpDown className="h-4 w-4" />
                       </div>
                     </TableHead>
@@ -657,7 +630,7 @@ export default function ProductsPage() {
                   {filteredAndSortedProducts.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center h-24 text-muted-foreground">
-                        No products found.
+                        <T textKey="No products found" />
                       </TableCell>
                     </TableRow>
                   ) : (

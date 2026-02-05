@@ -122,7 +122,7 @@ export function useTranslation<T extends Record<string, string>>(originalText: T
 
             setIsComponentTranslating(true);
             try {
-                const targetLanguage = language.name.split(' ')[0];
+                const targetLanguage = selectedLang;
                 const originalKeys = Object.keys(stableOriginalText) as (keyof T)[];
                 const originalValues = Object.values(stableOriginalText);
 

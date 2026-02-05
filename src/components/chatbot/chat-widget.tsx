@@ -8,6 +8,7 @@ import { MessageCircle, Send, X, Bot, User, Loader2 } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { MessageSchema } from '@/ai/flows/ai-chat.schemas';
+import { aiChat } from '@/ai/flows/ai-chat'; // Direct Import
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
 import { useTranslation, useLanguage } from '@/hooks/use-translation';
@@ -64,20 +65,8 @@ export function ChatWidget() {
         setIsLoading(true);
 
         try {
-            const history = messages;
-            const response = await fetch('/api/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ history, prompt: input, language: selectedLang }),
-            });
-
-            if (!response.ok) {
-                throw new Error('API error');
-            }
-
-            const result = await response.json();
+            // Direct Client Call (No API Fetch)
+            const result = await aiChat({ history: messages, prompt: input, language: selectedLang });
 
             const modelMessage: z.infer<typeof MessageSchema> = { role: 'model', content: result.response };
             setMessages(prev => [...prev, modelMessage]);
@@ -110,8 +99,10 @@ export function ChatWidget() {
             </div>
 
             <Card className={cn(
-                "fixed bottom-6 right-6 z-50 w-full max-w-sm flex flex-col h-[70vh] max-h-[600px] transition-transform duration-300 origin-bottom-right",
-                !isOpen && "scale-0"
+                "fixed bottom-6 right-6 z-50 w-full max-w-sm flex flex-col h-[70vh] max-h-[600px] transition-all duration-300 origin-bottom-right shadow-2xl border-primary/20",
+                // Mobile Full Screen Overrides
+                "max-md:bottom-0 max-md:right-0 max-md:max-w-full max-md:h-[100dvh] max-md:max-h-[100dvh] max-md:rounded-none",
+                !isOpen && "scale-0 opacity-0 pointer-events-none"
             )}>
                 <CardHeader className="flex flex-row items-center justify-between border-b">
                     <div className="flex items-center gap-3">

@@ -80,6 +80,29 @@ const originalText = {
   looksHealthy: "Looks Healthy!",
   noDisease: "No significant disease was detected in the image.",
   placeholder: "Use your camera or upload an image and your diagnosis will appear here.",
+  // Crop names
+  "Tomato": "Tomato",
+  "Rice": "Rice",
+  "Wheat": "Wheat",
+  "Potato": "Potato",
+  "Cotton": "Cotton",
+  "Sugarcane": "Sugarcane",
+  "Mango": "Mango",
+  "Chilli": "Chilli",
+  "Maize (Corn)": "Maize (Corn)",
+  "Soybean": "Soybean",
+  "Hibiscus": "Hibiscus",
+  "Brinjal (Eggplant)": "Brinjal (Eggplant)",
+  "Okra (Lady Finger)": "Okra (Lady Finger)",
+  "Groundnut (Peanut)": "Groundnut (Peanut)",
+  "Coconut": "Coconut",
+  "Banana": "Banana",
+  "Turmeric": "Turmeric",
+  "Onion": "Onion",
+  "Garlic": "Garlic",
+  "Ginger": "Ginger",
+  "Papaya": "Papaya",
+  "Pomegranate": "Pomegranate",
 };
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -240,28 +263,28 @@ export default function DiseaseDetectionPage() {
                 <SelectValue placeholder={<T textKey="selectCropPlaceholder" />} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Tomato">Tomato</SelectItem>
-                <SelectItem value="Rice">Rice</SelectItem>
-                <SelectItem value="Wheat">Wheat</SelectItem>
-                <SelectItem value="Potato">Potato</SelectItem>
-                <SelectItem value="Cotton">Cotton</SelectItem>
-                <SelectItem value="Sugarcane">Sugarcane</SelectItem>
-                <SelectItem value="Mango">Mango</SelectItem>
-                <SelectItem value="Chili">Chili</SelectItem>
-                <SelectItem value="Maize">Maize</SelectItem>
-                <SelectItem value="Soybean">Soybean</SelectItem>
-                <SelectItem value="Hibiscus">Hibiscus</SelectItem>
-                <SelectItem value="Brinjal">Brinjal (Eggplant)</SelectItem>
-                <SelectItem value="Okra">Okra (Lady Finger)</SelectItem>
-                <SelectItem value="Groundnut">Groundnut</SelectItem>
-                <SelectItem value="Coconut">Coconut</SelectItem>
-                <SelectItem value="Banana">Banana</SelectItem>
-                <SelectItem value="Turmeric">Turmeric</SelectItem>
-                <SelectItem value="Onion">Onion</SelectItem>
-                <SelectItem value="Garlic">Garlic</SelectItem>
-                <SelectItem value="Ginger">Ginger</SelectItem>
-                <SelectItem value="Papaya">Papaya</SelectItem>
-                <SelectItem value="Pomegranate">Pomegranate</SelectItem>
+                <SelectItem value="Tomato"><T textKey="Tomato" /></SelectItem>
+                <SelectItem value="Rice"><T textKey="Rice" /></SelectItem>
+                <SelectItem value="Wheat"><T textKey="Wheat" /></SelectItem>
+                <SelectItem value="Potato"><T textKey="Potato" /></SelectItem>
+                <SelectItem value="Cotton"><T textKey="Cotton" /></SelectItem>
+                <SelectItem value="Sugarcane"><T textKey="Sugarcane" /></SelectItem>
+                <SelectItem value="Mango"><T textKey="Mango" /></SelectItem>
+                <SelectItem value="Chilli"><T textKey="Chilli" /></SelectItem>
+                <SelectItem value="Maize (Corn)"><T textKey="Maize (Corn)" /></SelectItem>
+                <SelectItem value="Soybean"><T textKey="Soybean" /></SelectItem>
+                <SelectItem value="Hibiscus"><T textKey="Hibiscus" /></SelectItem>
+                <SelectItem value="Brinjal"><T textKey="Brinjal (Eggplant)" /></SelectItem>
+                <SelectItem value="Okra"><T textKey="Okra (Lady Finger)" /></SelectItem>
+                <SelectItem value="Groundnut"><T textKey="Groundnut (Peanut)" /></SelectItem>
+                <SelectItem value="Coconut"><T textKey="Coconut" /></SelectItem>
+                <SelectItem value="Banana"><T textKey="Banana" /></SelectItem>
+                <SelectItem value="Turmeric"><T textKey="Turmeric" /></SelectItem>
+                <SelectItem value="Onion"><T textKey="Onion" /></SelectItem>
+                <SelectItem value="Garlic"><T textKey="Garlic" /></SelectItem>
+                <SelectItem value="Ginger"><T textKey="Ginger" /></SelectItem>
+                <SelectItem value="Papaya"><T textKey="Papaya" /></SelectItem>
+                <SelectItem value="Pomegranate"><T textKey="Pomegranate" /></SelectItem>
               </SelectContent>
             </Select>
           </div>

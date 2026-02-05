@@ -48,7 +48,7 @@ const originalText = Object.fromEntries(originalMenuItems.map(item => [item.labe
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isClient, setIsClient] = useState(false);
-  
+
   const { translatedText, isTranslating } = useTranslation(originalText);
 
   const translatedMenuItems = originalMenuItems.map(item => ({
@@ -62,20 +62,20 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (pathname === '/login' || pathname === '/') {
     return (
-       <main className="flex-1 overflow-y-auto bg-background h-svh relative">
-            <SimpleHeader />
-            {children}
-        </main>
+      <main className="flex-1 overflow-y-auto bg-background h-svh relative">
+        <SimpleHeader />
+        {children}
+      </main>
     )
   }
-  
+
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarNav menuItems={translatedMenuItems} isTranslating={isTranslating} />
       </Sidebar>
       <SidebarInset>
-        <div className='flex flex-col h-svh'>
+        <div className='flex flex-col h-svh overflow-hidden'>
           <Header />
           <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-background">
             {children}

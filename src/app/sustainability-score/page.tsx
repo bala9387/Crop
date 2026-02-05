@@ -133,7 +133,36 @@ const originalText = {
   marketTitle: "Market Price Trends (Last 5 Years)",
   marketDesc: "Historical average prices (Rs./Quintal)",
   paddy: "Paddy",
-  turmeric: "Turmeric"
+  turmeric: "Turmeric",
+  // Dropdown options
+  "Drip": "Drip",
+  "Sprinkler": "Sprinkler",
+  "Flood": "Flood",
+  "Rain-fed": "Rain-fed",
+  "No-Till": "No-Till",
+  "Minimum-Till": "Minimum-Till",
+  "Conventional": "Conventional",
+  "Organic": "Organic",
+  "Integrated Pest Management (IPM)": "Integrated Pest Management (IPM)",
+  "Synthetic": "Synthetic",
+  "Monoculture (Same crop every year)": "Monoculture (Same crop every year)",
+  "Rotation with Legumes (e.g., Pulses)": "Rotation with Legumes (e.g., Pulses)",
+  "Rotation with Cereals": "Rotation with Cereals",
+  "Mixed Cropping / Intercropping": "Mixed Cropping / Intercropping",
+  "Includes Fallow Period": "Includes Fallow Period",
+  // Add all commodities
+  ...Object.fromEntries(commodities.map(c => [c, c])),
+  // Soil health levels already in dictionary, just reference them
+  "Low (Deficient)": "Low (Deficient)",
+  "Excessive": "Excessive",
+  "Low": "Low",
+  "High": "High",
+  "Optimal": "Optimal",
+  "Acidic (<6.0)": "Acidic (<6.0)",
+  "Neutral (6.0-7.5)": "Neutral (6.0-7.5)",
+  "Alkaline (>7.5)": "Alkaline (>7.5)",
+  "Dry / Stressed": "Dry / Stressed",
+  "Wet / Waterlogged": "Wet / Waterlogged",
 };
 
 export default function SustainabilityScorePage() {
@@ -304,10 +333,10 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger className="bg-background/80"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="low">Low (Deficient)</SelectItem>
-                          <SelectItem value="optimal">Optimal</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
-                          <SelectItem value="excessive">Excessive</SelectItem>
+                          <SelectItem value="low"><T textKey="Low (Deficient)" /></SelectItem>
+                          <SelectItem value="optimal"><T textKey="Optimal" /></SelectItem>
+                          <SelectItem value="high"><T textKey="High" /></SelectItem>
+                          <SelectItem value="excessive"><T textKey="Excessive" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -320,9 +349,9 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger className="bg-background/80"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="optimal">Optimal</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="low"><T textKey="Low" /></SelectItem>
+                          <SelectItem value="optimal"><T textKey="Optimal" /></SelectItem>
+                          <SelectItem value="high"><T textKey="High" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -335,9 +364,9 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger className="bg-background/80"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="optimal">Optimal</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="low"><T textKey="Low" /></SelectItem>
+                          <SelectItem value="optimal"><T textKey="Optimal" /></SelectItem>
+                          <SelectItem value="high"><T textKey="High" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -350,9 +379,9 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger className="bg-background/80"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="acidic">Acidic (&lt;6.0)</SelectItem>
-                          <SelectItem value="neutral">Neutral (6.0-7.5)</SelectItem>
-                          <SelectItem value="alkaline">Alkaline (&gt;7.5)</SelectItem>
+                          <SelectItem value="acidic"><T textKey="Acidic (<6.0)" /></SelectItem>
+                          <SelectItem value="neutral"><T textKey="Neutral (6.0-7.5)" /></SelectItem>
+                          <SelectItem value="alkaline"><T textKey="Alkaline (>7.5)" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -365,9 +394,9 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger className="bg-background/80"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="dry">Dry / Stressed</SelectItem>
-                          <SelectItem value="optimal">Optimal</SelectItem>
-                          <SelectItem value="wet">Wet / Waterlogged</SelectItem>
+                          <SelectItem value="dry"><T textKey="Dry / Stressed" /></SelectItem>
+                          <SelectItem value="optimal"><T textKey="Optimal" /></SelectItem>
+                          <SelectItem value="wet"><T textKey="Wet / Waterlogged" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -408,10 +437,10 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="drip">Drip</SelectItem>
-                          <SelectItem value="sprinkler">Sprinkler</SelectItem>
-                          <SelectItem value="flood">Flood</SelectItem>
-                          <SelectItem value="rainfed">Rain-fed</SelectItem>
+                          <SelectItem value="drip"><T textKey="Drip" /></SelectItem>
+                          <SelectItem value="sprinkler"><T textKey="Sprinkler" /></SelectItem>
+                          <SelectItem value="flood"><T textKey="Flood" /></SelectItem>
+                          <SelectItem value="rainfed"><T textKey="Rain-fed" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -424,9 +453,9 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="no-till">No-Till</SelectItem>
-                          <SelectItem value="minimum-till">Minimum-Till</SelectItem>
-                          <SelectItem value="conventional">Conventional</SelectItem>
+                          <SelectItem value="no-till"><T textKey="No-Till" /></SelectItem>
+                          <SelectItem value="minimum-till"><T textKey="Minimum-Till" /></SelectItem>
+                          <SelectItem value="conventional"><T textKey="Conventional" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -439,9 +468,9 @@ export default function SustainabilityScorePage() {
                       <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                         <FormControl><SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="organic">Organic</SelectItem>
-                          <SelectItem value="integrated">Integrated Pest Management (IPM)</SelectItem>
-                          <SelectItem value="synthetic">Synthetic</SelectItem>
+                          <SelectItem value="organic"><T textKey="Organic" /></SelectItem>
+                          <SelectItem value="integrated"><T textKey="Integrated Pest Management (IPM)" /></SelectItem>
+                          <SelectItem value="synthetic"><T textKey="Synthetic" /></SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -460,11 +489,11 @@ export default function SustainabilityScorePage() {
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isTranslating}>
                       <FormControl><SelectTrigger className="bg-background/80"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                       <SelectContent>
-                        <SelectItem value="monoculture">Monoculture (Same crop every year)</SelectItem>
-                        <SelectItem value="legume-rotation">Rotation with Legumes (e.g., Pulses)</SelectItem>
-                        <SelectItem value="cereal-rotation">Rotation with Cereals</SelectItem>
-                        <SelectItem value="mixed-cropping">Mixed Cropping / Intercropping</SelectItem>
-                        <SelectItem value="fallow">Includes Fallow Period</SelectItem>
+                        <SelectItem value="monoculture"><T textKey="Monoculture (Same crop every year)" /></SelectItem>
+                        <SelectItem value="legume-rotation"><T textKey="Rotation with Legumes (e.g., Pulses)" /></SelectItem>
+                        <SelectItem value="cereal-rotation"><T textKey="Rotation with Cereals" /></SelectItem>
+                        <SelectItem value="mixed-cropping"><T textKey="Mixed Cropping / Intercropping" /></SelectItem>
+                        <SelectItem value="fallow"><T textKey="Includes Fallow Period" /></SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
